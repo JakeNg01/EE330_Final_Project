@@ -20,7 +20,7 @@ module debounce #(
     output reg  level,      // debounced level (1 = pressed)
     output wire pulse       // 1-clk pulse on press
 );
-    // --- synchronizer -------------------------------------------------------
+
     reg s1, s2;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -32,7 +32,7 @@ module debounce #(
         end
     end
 
-    // --- debounce filter ----------------------------------------------------
+
     reg [N_SAMPLES-1:0] hist;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -47,7 +47,7 @@ module debounce #(
         end
     end
 
-    // --- rising edge detect -------------------------------------------------
+
     reg level_d;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) level_d <= 1'b0;
