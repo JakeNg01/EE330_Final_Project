@@ -8,8 +8,8 @@
 //   view = 1 (INNING): [ t / b ][ - ][INN tens][INN ones]
 //
 // Leading zeros of each 2-digit field are blanked (e.g. " 3. 0" -> "  3  0").
-// Digits are cycled once per scan_tick; a blanking cycle is inserted on each
-// digit change to prevent ghosting while segment/digit lines settle.
+// Digits are cycled once per scan_tick; a 1-clk blanking gap is inserted on
+// each digit change to prevent ghosting while segment/digit lines settle.
 //
 // COMMON_ANODE = 1  (TDCx1050M): digit pin is driven HIGH to enable, segments
 //                   are pulled LOW to light -> seg/dp active-low, dig active-high
@@ -36,17 +36,19 @@ module display_mux #(
     reg [1:0] sel;
     reg       blank;
 
+    // Advance to the next digit on every scan_tick. 'blank' is high for exactly
+    // ONE clk cycle right after the digit changes (~30 us at 32.768 kHz), so
+    // the old segment pattern never appears on the new digit, while each digit
+    // still gets ~97% of its time slot (~24% overall duty).
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             sel   <= 2'd0;
             blank <= 1'b1;
         end else if (scan_tick) begin
-            if (blank) begin
-                blank <= 1'b0;
-            end else begin
-                blank <= 1'b1;
-                sel   <= sel + 2'd1;
-            end
+            sel   <= sel + 2'd1;
+            blank <= 1'b1;
+        end else begin
+            blank <= 1'b0;
         end
     end
 
@@ -80,9 +82,34 @@ module display_mux #(
     wire [6:0] seg_on  = blank ? 7'b0    : seg_raw;
     wire       dp_raw  = ~blank & dp_on;
 
-    // ---- polarity --------------------------------------------------------
-    assign seg = COMMON_ANODE ? ~seg_on : seg_on;
-    assign dp  = COMMON_ANODE ? ~dp_raw : dp_raw;
-    wire [3:0] dig_pol = COMMON_ANODE ? dig_raw : ~dig_raw;
-    assign dig = DIG_INVERT ? ~dig_pol : dig_pol;
+    // ---- polarity + output registers ---------------------------------------
+    // Registered so the pads never see glitches from the combinational decode.
+    wire [6:0] seg_nx = COMMON_ANODE ? ~seg_on : seg_on;
+    wire       dp_nx  = COMMON_ANODE ? ~dp_raw : dp_raw;
+    wire [3:0] dig_pl = COMMON_ANODE ? dig_raw : ~dig_raw;
+    wire [3:0] dig_nx = DIG_INVERT   ? ~dig_pl : dig_pl;
+
+    // "all off" value at the pads, used during reset
+    localparam [6:0] SEG_OFF = COMMON_ANODE ? 7'h7F : 7'h00;
+    localparam       DP_OFF  = COMMON_ANODE ? 1'b1  : 1'b0;
+    localparam [3:0] DIG_OFF = (COMMON_ANODE ^ DIG_INVERT) ? 4'h0 : 4'hF;
+
+    reg [6:0] seg_q;
+    reg       dp_q;
+    reg [3:0] dig_q;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            seg_q <= SEG_OFF;
+            dp_q  <= DP_OFF;
+            dig_q <= DIG_OFF;
+        end else begin
+            seg_q <= seg_nx;
+            dp_q  <= dp_nx;
+            dig_q <= dig_nx;
+        end
+    end
+
+    assign seg = seg_q;
+    assign dp  = dp_q;
+    assign dig = dig_q;
 endmodule

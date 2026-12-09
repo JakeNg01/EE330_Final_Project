@@ -1,0 +1,17 @@
+    Hinst Name       Module Name                           Inst Count           Total Area
+---------------------------------------------------------------------------------------
+scorekeeper_top                                                   430             1299.942
+  g_btn[0].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0               17               60.192
+  g_btn[1].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_87            16               59.166
+  g_btn[2].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_86            16               59.166
+  g_btn[3].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_85            16               59.166
+  g_btn[4].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_84            16               59.166
+  g_btn[5].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_83            16               60.534
+  g_btn[6].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_82            16               59.166
+  g_btn[7].u_db      debounce_N_SAMPLES4_ACTIVE_LOW0_81            18               62.586
+  u_db_view          debounce_N_SAMPLES4_ACTIVE_LOW0_80            14               51.642
+  u_disp             display_mux_COMMON_ANODE1_DIG_INVERT0        104              221.274
+    u_disp/u_dec     seg7_decoder                                  22               30.096
+  u_div              clk_div_SCAN_BITS5_DB_BITS7                   26               80.712
+  u_game             game_state                                   125              366.966
+  u_led              led_array_ACTIVE_LOW0                          4               17.784
