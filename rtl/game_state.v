@@ -39,7 +39,7 @@ module game_state (
     output reg  [7:0] away_bcd,
     output reg  [7:0] home_bcd
 );
-    // ---- BCD +1 with saturation at 99 -------------------------------------
+
     function [7:0] bcd_inc;
         input [7:0] v;
         begin
@@ -65,7 +65,6 @@ module game_state (
             away_bcd   <= 8'h00;
             home_bcd   <= 8'h00;
         end else begin
-            // ---------------- half-inning change (highest priority) --------
             if (next_half) begin
                 balls   <= 2'd0;
                 strikes <= 2'd0;
@@ -74,17 +73,17 @@ module game_state (
                 if (bottom)                     // Bottom N -> Top N+1
                     inning_bcd <= bcd_inc(inning_bcd);
             end
-            // ---------------- out (direct or strikeout), not 3rd -----------
+
             else if (any_out) begin
                 balls   <= 2'd0;
                 strikes <= 2'd0;
                 outs    <= outs + 2'd1;
             end
-            // ---------------- strike (not strike 3) ------------------------
+
             else if (ev_strike) begin
                 strikes <= strikes + 2'd1;
             end
-            // ---------------- ball / walk ----------------------------------
+
             else if (ev_ball) begin
                 if (balls == 2'd3) begin        // ball four -> walk
                     balls   <= 2'd0;
@@ -93,7 +92,7 @@ module game_state (
                     balls <= balls + 2'd1;
                 end
             end
-            // ---------------- manual resets --------------------------------
+            //reset
             else if (ev_rst_count) begin
                 balls   <= 2'd0;
                 strikes <= 2'd0;
